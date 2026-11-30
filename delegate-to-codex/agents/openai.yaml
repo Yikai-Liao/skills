@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delegate to Codex"
+  short_description: "Decide what to hand to Codex, write specific briefs, steer the run, and accept without defensive code, over-engineering, padded docs, or worker-invented visual effects"
+  default_prompt: "Use $delegate-to-codex to decide whether this task goes to Codex, write the brief, run and steer it, and accept the result."
