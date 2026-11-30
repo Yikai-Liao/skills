@@ -73,7 +73,7 @@ Use the template and the anti-patterns in [task-brief.md](references/task-brief.
 
 ## Worker habits
 
-Codex needs standing habits on top of each brief: narrow checks while iterating, no unasked mechanisms, no weakened tests, stop once acceptance passes, report only what was run. Copy the block in [worker-guardrails.md](references/worker-guardrails.md) into the worker's global instructions (for Codex, `~/.codex/AGENTS.md`). If you cannot confirm it is there, paste it into the brief. When a new bad habit appears, add it to that block, not to each brief.
+Codex needs standing habits on top of each brief: no subagents (feature flags do not remove the tool, so only instructions control it), narrow checks while iterating, no unasked mechanisms, no weakened tests, stop once acceptance passes, report only what was run. Copy the block in [worker-guardrails.md](references/worker-guardrails.md) into the worker's global instructions (for Codex, `~/.codex/AGENTS.md`). If you cannot confirm it is there, paste it into the brief. When a new bad habit appears, add it to that block, not to each brief.
 
 ## Run, steer, accept
 

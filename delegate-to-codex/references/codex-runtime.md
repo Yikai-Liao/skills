@@ -18,6 +18,7 @@ setsid nice -n 10 python3 <skill>/scripts/codex-run.py \
   </dev/null > <run>/driver.txt 2>&1 &
 ```
 
+- The driver starts `codex app-server --disable apps`: app connector tool definitions add tens of thousands of input tokens to every request and coding work does not use them.
 - `setsid` keeps the run alive if the lead's session restarts. Keep `</dev/null`.
 - Sandbox: by default omit `--sandbox` and use the Codex configuration. `read-only` and `workspace-write` usually cut network access, so package managers fail to resolve dependencies; pass one only for work that needs no network, such as a review of local files. Put write limits in the brief either way.
 - Model: the configured default. Pass `--model` with a stronger model only for very hard problems.
@@ -52,6 +53,7 @@ sleep <seconds>; echo "status=$(cat <run>/status)"; grep -v ' say  *$' <run>/log
 
 Steer at once on:
 
+- Subagent calls (`subagent` lines in `log.txt`): tell it to stop delegating and do the work itself.
 - Off-scope exploration: redesign, new mechanisms, unrequested experiments.
 - Defensive additions or new layers appearing in the diff.
 - Loops: the same edit or test repeated, or full acceptance rerun after cosmetic edits.

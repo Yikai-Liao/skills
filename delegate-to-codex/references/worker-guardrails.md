@@ -5,6 +5,7 @@ Standing habits for the worker. Put this block in the worker's global instructio
 ```markdown
 # Working habits
 
+- Do all work in this session. Do not spawn subagents or delegate any part of the task, even when a subagent tool is available.
 - Verification cadence: while iterating, run only the narrowest check for the change (one test or module, one feature configuration). Run the full acceptance once, at the end. Afterwards, if only tests change, rerun only those tests; rerun the full suite only if production code changed.
 - Porting, splitting, or trimming existing code: the source named in the task is authoritative. Move it, then cut; do not redesign. Keep existing comments, dependencies and library choices (never replace a chosen library with hand-written code), parallel/serial structure, and behaviour. List every deviation in the report with its reason.
 - Add no mechanism, defensive check, fallback, retry, or abstraction layer the task did not ask for. If you think one is needed, put it in the report and wait; do not implement it first.

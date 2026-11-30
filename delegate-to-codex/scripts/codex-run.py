@@ -25,8 +25,7 @@ def note(s): log.write(time.strftime("%H:%M:%S ") + s + "\n")
 def status(s): (run / "status").write_text(s + "\n")
 (run / "pid").write_text(f"{os.getpid()}\n")
 
-srv = subprocess.Popen(["codex", "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                       stderr=open(run / "stderr.txt", "a"), text=True, cwd=args.cwd)
+srv = None
 lock = threading.Lock(); pending = {}; next_id = [0]
 state = {"turn": None, "done": threading.Event(), "last": ""}
 
@@ -37,12 +36,15 @@ def send(obj):
 def call(method, params):
     with lock:
         next_id[0] += 1; i = next_id[0]
-    ev = threading.Event(); pending[i] = [ev, None]
-    send({"jsonrpc": "2.0", "id": i, "method": method, "params": params})
-    while not ev.wait(1):
-        if srv.poll() is not None and not reader_thread.is_alive():
-            break
-    msg = pending.pop(i)[1]
+    ev = threading.Event(); reply = pending[i] = [ev, None]
+    try:
+        send({"jsonrpc": "2.0", "id": i, "method": method, "params": params})
+        while not ev.wait(1):
+            if srv.poll() is not None or not reader_thread.is_alive():
+                break
+    finally:
+        del pending[i]
+    msg = reply[1]
     if msg is None:
         raise RuntimeError(f"{method}: app-server exited")
     if "error" in msg:
@@ -58,33 +60,46 @@ def describe(item):
     if t == "agentMessage":
         state["last"] = item.get("text", "")
         return "say " + state["last"][:300].replace("\n", " ")
+    if t == "collabAgentToolCall":
+        return "subagent " + json.dumps(item)[:200]
     if t == "userMessage":
         return "user " + " ".join(c.get("text", "") for c in item.get("content", []))[:200].replace("\n", " ")
     return None
 
 def reader():
-    for line in srv.stdout:
-        msg = json.loads(line)
-        if "id" in msg and msg["id"] in pending and "method" not in msg:
-            pending[msg["id"]][1] = msg; pending[msg["id"]][0].set(); continue
-        if "id" in msg and "method" in msg:  # server request: approvals are off, so refuse
-            send({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": "unsupported"}})
-            continue
-        m, p = msg.get("method"), msg.get("params", {})
-        if m == "turn/started":
-            state["turn"] = p["turn"]["id"]
-        elif m == "item/completed":
-            d = describe(p.get("item", {}))
-            if d: note(d)
-        elif m == "turn/completed":
-            st = p["turn"]["status"]; note(f"turn {st}")
-            state["final"] = st; state["done"].set()
-        elif m == "error":
-            note("error " + json.dumps(p)[:300])
-    note("app-server exited")
-    state["done"].set()
-    for ev, _ in list(pending.values()):
-        ev.set()
+    try:
+        for line in srv.stdout:
+            msg = json.loads(line)
+            if "id" in msg and "method" not in msg:
+                reply = pending.get(msg["id"])
+                if reply is not None:
+                    reply[1] = msg; reply[0].set()
+                continue
+            if "id" in msg and "method" in msg:  # server request: approvals are off, so refuse
+                send({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": "unsupported"}})
+                continue
+            m, p = msg.get("method"), msg.get("params", {})
+            if m == "turn/started":
+                state["turn"] = p["turn"]["id"]
+            elif m == "item/completed":
+                d = describe(p.get("item", {}))
+                if d: note(d)
+            elif m == "turn/completed":
+                st = p["turn"]["status"]; note(f"turn {st}")
+                state["final"] = st; state["done"].set()
+            elif m == "error":
+                note("error " + json.dumps(p)[:300])
+                if not p.get("willRetry"):
+                    break
+        else:
+            note("app-server exited")
+    except Exception as e:
+        note(f"driver error: {e}")
+    finally:
+        state["done"].set()
+        for ev, _ in list(pending.values()):
+            ev.set()
+        srv.terminate()
 
 def watcher():
     while not state["done"].is_set():
@@ -99,16 +114,20 @@ def watcher():
                     call("turn/steer", {"threadId": thread, "expectedTurnId": state["turn"],
                                         "input": [{"type": "text", "text": text, "text_elements": []}]})
                     note("steer sent: " + text[:200].replace("\n", " "))
-            except RuntimeError as e:
+            except (RuntimeError, BrokenPipeError) as e:
                 note(f"steer failed: {e}")
             f.rename(sent / f"{int(time.time())}-{f.name}")
         time.sleep(2)
 
 def fail_on_error(exc_type, exc, tb):
-    note(f"driver error: {exc}"); status("failed"); srv.terminate()
+    note(f"driver error: {exc}"); status("failed")
+    if srv is not None:
+        srv.terminate()
     sys.__excepthook__(exc_type, exc, tb)
 sys.excepthook = fail_on_error
 
+srv = subprocess.Popen(["codex", "app-server", "--disable", "apps"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                       stderr=open(run / "stderr.txt", "a"), text=True, cwd=args.cwd)
 reader_thread = threading.Thread(target=reader, daemon=True)
 reader_thread.start()
 call("initialize", {"clientInfo": {"name": "codex-run", "title": None, "version": "1"}, "capabilities": None})
@@ -124,7 +143,11 @@ else:
 threading.Thread(target=watcher, daemon=True).start()
 task = pathlib.Path(args.task).read_text()
 call("turn/start", {"threadId": thread, "input": [{"type": "text", "text": task, "text_elements": []}]})
-state["done"].wait()
+while not state["done"].wait(1):
+    if srv.poll() is not None:
+        break
 (run / "out.md").write_text(state["last"] + "\n")
-status(state.get("final", "failed"))
+final = state.get("final", "failed")
+status(final)
 srv.terminate()
+sys.exit(1 if final == "failed" else 0)

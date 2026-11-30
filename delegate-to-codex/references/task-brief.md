@@ -32,6 +32,7 @@ Port and trim; do not redesign. Other material is for reading only.
 - <Task-specific exclusions>
 
 ## Constraints
+- Do all work in this session; spawn no subagents.
 - No commits, pushes, or deletions. No changes to unrelated files.
 - Load: <build parallelism, e.g. CARGO_BUILD_JOBS=4, make -j2>; no local benchmark sampling; no background commands.
 
