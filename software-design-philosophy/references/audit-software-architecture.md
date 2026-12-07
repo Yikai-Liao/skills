@@ -10,7 +10,7 @@ An architectural problem needs all three: **a concrete structural object, a caus
 
 ## Metrics review
 
-Prefer the project's existing reports, measure in proportion to the question, and confirm source revision and counting rules. Record missing coverage or a failed measurement as unknown, not as zero.
+Prefer the project's existing reports and reachable layer, dependency, or production-size budgets, measure in proportion to the question, and confirm source revision and counting rules. Record missing coverage or a failed measurement as unknown, not as zero.
 
 `CRAP = CC² × (1 − c)³ + CC`, where `CC` is cyclomatic complexity and `c` is coverage as a ratio from 0 to 1. Use it to locate complex, thinly covered functions and order the review, following the project's effective threshold; past the threshold, judge structural and verification payoff against real maintenance tasks.
 
