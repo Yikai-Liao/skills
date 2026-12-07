@@ -8,7 +8,7 @@ Trace the rules that must be interpreted together along representative modificat
 
 Give authority to the party with the information to maintain the invariant, and make explicit how state is created, modified, handed over, invalidated, and released. Before adding derived state, or removing state or parameters, check whether the value is derivable on every legal call and state change, and at what cost.
 
-For concurrency, first check whether one mutable state really needs to be shared; independent state can be separated. When sharing is required, set the write scope by the shared invariant and cover every legal write path with an existing transaction, lock, ownership, or single-writer mechanism; account for the copying, memory, and join cost after separation.
+For concurrency, first check whether mutable state really needs shared access, or whether single-owner state with explicit transfer or per-worker state eliminates synchronization and write barriers. When sharing is required, set the write scope by the shared invariant and cover every legal write path with an existing transaction, lock, ownership, or single-writer mechanism; account for the copying, memory, and join cost after separation.
 
 When successive patches fail under the same condition, check the shared premise and the assignment of responsibility. Distinguish unreachable knowledge, an insufficient contract, an implementation error, and a verification gap; adjust authority, representation, or protocol only when evidence shows the premise is wrong.
 
@@ -16,9 +16,9 @@ When successive patches fail under the same condition, check the shared premise 
 
 - **Merge**: one rule or state machine always has to be understood and changed together, and merging removes an intermediate representation or duplicated recovery; also check whether it introduces unrelated dependencies, coupled releases, or wider permissions.
 - **Split**: responsibilities have independent reasons to change and can be understood separately after the split; account for the new interface, state passing, navigation, and coordination cost.
-- **Keep**: a thin boundary genuinely translates an external protocol, isolates trust or failure, or protects a stable contract.
+- **Keep**: a thin boundary genuinely translates an external protocol, isolates trust or failure, protects a stable contract, or separates thin public headers/ABIs from heavy platform, SIMD, or private-runtime dependencies (keeping inline definitions only where generic instantiation or measured inlining requires them).
 
-Use named records for fields that hold together and variants for genuinely exclusive choices, with each branch carrying only the data and handling it needs. Use standard containers or iterators directly when they satisfy the consumer contract. Choose representations by real growth limits and lifecycles.
+Use named records for fields that hold together and variants for genuinely exclusive choices, with each branch carrying only the data and handling it needs. Use standard containers or iterators directly when they satisfy the consumer contract; when a domain-independent primitive recurs across sibling packages with compatible lifecycles and dependency budgets, compare extracting a zero-upward-dependency substrate against [retained copies](#retained-copies). Choose representations by real growth limits and lifecycles.
 
 Options the module can reliably decide move inside; choices only the caller can make stay in the contract.
 
@@ -41,6 +41,6 @@ Necessary boundary copies with a clear authority and effective mismatch checks c
 
 Walk a representative call or replay the original task: is authority consolidated, do necessary adapters stay at the edge, do callers need less internal knowledge?
 
-Parse and validate external data at the actual trust boundary, and protect expressible invariants with existing types, schemas, or controlled write entry points. While validated facts remain protected by those constraints, use the valid representation directly inside; check new trust boundaries, mutable permissions, or concurrent state at the operations where they arise.
+Parse and validate external data—and physical fast-path preconditions such as lookahead margins, alignment, capacity, or thread attachment—at the actual trust boundary, protecting expressible invariants with types, schemas, or controlled write entry points. While validated facts remain protected by those constraints, use the valid representation directly inside; check new trust boundaries, mutable permissions, or concurrent state at the operations where they arise.
 
 When type assertions, casts, or ignored checks repeatedly cross a boundary, check whether the interface fails to express the contract.

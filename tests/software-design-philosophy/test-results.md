@@ -4,7 +4,13 @@ One section per revision, newest first. Each records what changed in the runtime
 
 "Not verified" means not verified: a test case's prompt and expected behavior existing is not a pass, and static checks are not evidence of behavior.
 
-## Current revision: Tessera simplification rework (0.18.0)
+## Current revision: Keystone ecosystem convergence rework (0.19.0)
+
+Runtime (+0 net lines): folded upfront repository policy/size-budget checks, contract narrowing before coordination or legacy-parity layers, sibling-package checks, and in-place representation upgrades with prototype convergence into `SKILL.md`; single-owner transfer concurrency, compile/ABI header firewalls, zero-upward-dependency substrates, and boundary-encoded physical preconditions into module boundaries; end-to-end footprint payoff into performance and audit. Evidence: [source decisions](../../docs/software-design-philosophy/source-decisions.md#2026-12-07-keystone-ecosystem-convergence-rework-0190).
+
+Tests: 108 → 111. Three contrast cases covering contract narrowing versus committed concurrency, in-place upgrade versus parallel mode, and compile/ABI firewalls, boundary-encoded lookahead windows, and shared substrates under repository policy budgets. Verified: `quick_validate.py`, JSON parsing and unique IDs, local links/anchors, reference reachability, English-only runtime text, `git diff --check`. Not run: model answers or natural-trigger behavior.
+
+## 2026-11-12 Tessera simplification rework (0.18.0)
 
 Runtime: the evolution reference requires settling the target structure when several known candidates reshape one contract or area, and makes one decision the acceptance unit of a migration step. The global-simplification reference requires naming the fact a retired specialization carries, writing the cost model before measuring, separating a mechanism's purposes, and keeping rejected or shelved candidates as repository records with a reopen condition. Two SKILL.md routing rows name these triggers. Evidence: [source decisions](../../docs/software-design-philosophy/source-decisions.md#2026-11-12-tessera-simplification-rework-0180).
 
