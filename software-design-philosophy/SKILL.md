@@ -1,9 +1,7 @@
 ---
 name: software-design-philosophy
-description: >-
-  Use for structural decisions within or across modules: designing modules or interfaces; choosing data representations, state ownership, responsibility, invariant boundaries, call protocols, or error contracts; auditing architecture; or searching for whole-system simplifications. Also use when a minimal change would add a special case, flag parameter, parallel entry point, or second interpretation of a rule. Not for mechanical implementation with structure and contracts already settled, pure syntax or library usage, local tidying, incident mitigation, or performance troubleshooting alone; applies when performance shapes a representation or boundary choice.
+description: 'Use for structural decisions within or across modules: designing modules or interfaces; choosing data representations, state ownership, responsibility, invariant boundaries, call protocols, or error contracts; auditing architecture; or searching for whole-system simplifications. Also use when a minimal change would add a special case, flag parameter, parallel entry point, or second interpretation of a rule. Not for mechanical implementation with structure and contracts already settled, pure syntax or library usage, local tidying, incident mitigation, or performance troubleshooting alone; applies when performance shapes a representation or boundary choice.'
 ---
-
 # Software Design Philosophy
 
 Decide software structure and mechanisms through the lens of *A Philosophy of Software Design*: complexity, information hiding, and deep modules. Applies from the first version of the code through simplifying an existing system.
@@ -15,6 +13,7 @@ Decide software structure and mechanisms through the lens of *A Philosophy of So
 - Bound test maintenance cost by required behavior and past regressions; when existing protection is sufficient, adding no tests is acceptable.
 - Identify concepts, cardinality, and invariants from real use cases before choosing representations and responsibilities; distinguish identity, instance, current fact, and historical snapshot.
 - A **deep module** delivers strong capability for a low interface burden. **Information leakage** is one decision that must be interpreted independently in several places and kept consistent.
+- Shape multi-primitive interfaces as a small, closed orthogonal basis without upper-level policy cases, and add an intermediate level only when a narrow waist or invariant preservation earns it under [primitive composition and stratification](references/design-deep-modules.md#primitive-composition-and-stratification).
 - Before adding a new consumer of format parsing or building, a lookup table, a threshold, or an identifier rule, find that knowledge's existing interpreters and its authority; route through the authority, or keep a copy under [retained copies](references/design-module-boundaries.md#retained-copies). Reviews judge against all consumers and list the new consumers with their authority.
 - Before introducing an abstraction, state, or protocol, check whether narrowing an unrequired ownership, mutability, or legacy-parity freedom eliminates it, then compare what remains with a direct implementation and with what the project, sibling packages, and libraries already provide: which knowledge does it hide, which invariants does it maintain, which caller obligations does it remove? Extension seams serve changes that have evidence and would be expensive or hard to reverse later.
 - Give the complete operation to the party with the information to maintain the invariant, reducing external pairing, assembly, and cleanup. Leave callers the correctness, permission, persistence, and lifecycle choices that only they can make; when callers routinely take an escape hatch, first look for a gap in the core capability.
@@ -26,7 +25,7 @@ Decide software structure and mechanisms through the lens of *A Philosophy of So
 | Auditing a repository or subsystem; separating architectural problems from local defects; cyclomatic complexity, coverage, and structural duplication | [Architecture audit](references/audit-software-architecture.md) |
 | Verification gaps, test admission, maintenance cost, stopping; dedicated test / agent debugging surfaces | [Test protection and maintenance cost](references/design-behavioral-tests.md) |
 | Concepts, representation, state authority, combining or splitting responsibilities, compile/ABI isolation, shared substrates, retained copies | [Module and knowledge boundaries](references/design-module-boundaries.md) |
-| Complete operations, caller burden, internal organization, extension | [Deep modules and interfaces](references/design-deep-modules.md) |
+| Complete operations, primitive composition and stratification, caller burden, internal organization, extension | [Deep modules and interfaces](references/design-deep-modules.md) |
 | Normal interface settled; organizing errors and recovery responsibility | [Error handling boundaries](references/reduce-exception-surface.md) |
 | Whole-system simplification, or repeated representations, conversions, coordination, or parallel implementations found while coding; retiring a specialized path, flag, or state; recording rejected candidates | [Global simplification search](references/search-global-simplification.md) |
 | Structural candidates for important decisions; evolution under deadlines and compatibility constraints; sequencing a multi-step simplification or migration | [Comparing and evolving designs](references/evolve-design-strategically.md) |

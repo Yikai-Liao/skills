@@ -14,6 +14,14 @@ State success, ownership, side effects, and failure boundaries from the caller's
 
 For complex systems or hard-to-reproduce workflows, follow the [dedicated test / agent debugging surface preference](design-behavioral-tests.md#dedicated-test--agent-debugging-surface).
 
+## Primitive composition and stratification
+
+Within an abstraction level, define its primitives in terms of the general invariant, structure, or resource the level governs—never naming, importing, or branching on upper-level callers, variants, or policy cases. Prefer a small orthogonal basis with closed, law-governed means of combination—whose results stay in the same abstraction, preserve its invariants, and compose without hidden ambient state—over a growing catalog of single-case helpers or mode flags.
+
+One level suffices when a single contract cleanly separates what callers ask for from how the mechanism carries it out. Introduce an intermediate level (**stratified design**) only when a direct jump would either multiply independent upstream and downstream variations that one shared contract (**narrow waist**) can decouple (`M × N` to `M + N`) while preserving required invariants—without bloating into a union of every side's special cases—or erase invariants still needed for validation, analysis, policy, or scheduling. Every level must change the abstraction unless a thin translation or isolation boundary applies under [choose a boundary](design-module-boundaries.md#choose-a-boundary).
+
+A logical level does not require materialized intermediate state. When a single pass or call satisfies the downstream contract, compose across levels directly; materialize intermediate state only when repeated inspection, random access, reordering, persistence, or lifecycle decoupling pays for its [construction and residency cost](design-measured-critical-paths.md#work-volume-and-residency-cost).
+
 ## Assign each gap an owner
 
 | Gap | Owner |
